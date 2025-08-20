@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP Token Savings Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .calculator {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .help-text {
+            color: #888;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .results {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            color: white;
+        }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .result-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .result-label {
+            font-weight: 500;
+        }
+        
+        .result-value {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .savings {
+            font-size: 32px;
+            color: #4ade80;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .comparison-card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .comparison-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .comparison-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .small {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h1>🚀 MCP Token Savings Calculator</h1>
+        <p class="subtitle">Calculate how much you'll save with Claude MCP Context Manager</p>
+        
+        <div class="input-group">
+            <label for="avgFileSize">Average File Size (lines)</label>
+            <input type="number" id="avgFileSize" value="500" min="1">
+            <p class="help-text">Typical source code file length</p>
+        </div>
+        
+        <div class="input-group">
+            <label for="filesPerSession">Files Referenced Per Session</label>
+            <input type="number" id="filesPerSession" value="5" min="1">
+            <p class="help-text">How many files you typically work with</p>
+        </div>
+        
+        <div class="input-group">
+            <label for="contextRepeats">Times You Re-explain Context</label>
+            <input type="number" id="contextRepeats" value="3" min="1">
+            <p class="help-text">How often you explain the same thing to Claude</p>
+        </div>
+        
+        <div class="input-group">
+            <label for="sessionsPerDay">Sessions Per Day</label>
+            <input type="number" id="sessionsPerDay" value="4" min="1">
+            <p class="help-text">How many times you start new conversations</p>
+        </div>
+        
+        <div class="input-group">
+            <label for="workDays">Work Days Per Month</label>
+            <input type="number" id="workDays" value="22" min="1">
+            <p class="help-text">Typical working days in a month</p>
+        </div>
+        
+        <button class="calculate-btn" onclick="calculate()">Calculate Savings 💰</button>
+        
+        <div class="results" id="results" style="display: none;">
+            <div class="comparison">
+                <div class="comparison-card">
+                    <div class="comparison-title">WITHOUT MCP</div>
+                    <div class="comparison-value" id="withoutMCP">$0</div>
+                    <div class="small">per month</div>
+                </div>
+                <div class="comparison-card">
+                    <div class="comparison-title">WITH MCP</div>
+                    <div class="comparison-value" id="withMCP">$0</div>
+                    <div class="small">per month</div>
+                </div>
+            </div>
+            
+            <div class="result-row">
+                <span class="result-label">Monthly Savings:</span>
+                <span class="result-value savings" id="monthlySavings">$0</span>
+            </div>
+            
+            <div class="result-row">
+                <span class="result-label">Annual Savings:</span>
+                <span class="result-value" id="annualSavings">$0</span>
+            </div>
+            
+            <div class="result-row">
+                <span class="result-label">Token Reduction:</span>
+                <span class="result-value" id="tokenReduction">0%</span>
+            </div>
+            
+            <div class="result-row">
+                <span class="result-label">Tokens Saved Per Month:</span>
+                <span class="result-value" id="tokensSaved">0</span>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function calculate() {
+            // Get input values
+            const avgFileSize = parseInt(document.getElementById('avgFileSize').value);
+            const filesPerSession = parseInt(document.getElementById('filesPerSession').value);
+            const contextRepeats = parseInt(document.getElementById('contextRepeats').value);
+            const sessionsPerDay = parseInt(document.getElementById('sessionsPerDay').value);
+            const workDays = parseInt(document.getElementById('workDays').value);
+            
+            // Token calculations
+            const tokensPerLine = 30; // Average tokens per line of code
+            const contextTokens = 5000; // Tokens for explaining project context
+            const tokenCost = 0.00003; // $0.03 per 1K tokens (Claude Pro pricing)
+            
+            // Without MCP
+            const tokensPerFileWithout = avgFileSize * tokensPerLine;
+            const tokensPerSessionWithout = (tokensPerFileWithout * filesPerSession) + 
+                                           (contextTokens * contextRepeats);
+            const tokensPerDayWithout = tokensPerSessionWithout * sessionsPerDay;
+            const tokensPerMonthWithout = tokensPerDayWithout * workDays;
+            const costPerMonthWithout = tokensPerMonthWithout * tokenCost;
+            
+            // With MCP
+            const tokensPerFileWith = 50; // Just the command to read file
+            const tokensPerSessionWith = (tokensPerFileWith * filesPerSession) + 
+                                        500; // Context retrieval
+            const tokensPerDayWith = tokensPerSessionWith * sessionsPerDay;
+            const tokensPerMonthWith = tokensPerDayWith * workDays;
+            const costPerMonthWith = tokensPerMonthWith * tokenCost;
+            
+            // Calculate savings
+            const monthlySavings = costPerMonthWithout - costPerMonthWith;
+            const annualSavings = monthlySavings * 12;
+            const tokensSaved = tokensPerMonthWithout - tokensPerMonthWith;
+            const reductionPercent = ((tokensSaved / tokensPerMonthWithout) * 100).toFixed(1);
+            
+            // Update display
+            document.getElementById('withoutMCP').textContent = `$${costPerMonthWithout.toFixed(2)}`;
+            document.getElementById('withMCP').textContent = `$${costPerMonthWith.toFixed(2)}`;
+            document.getElementById('monthlySavings').textContent = `$${monthlySavings.toFixed(2)}`;
+            document.getElementById('annualSavings').textContent = `$${annualSavings.toFixed(2)}`;
+            document.getElementById('tokenReduction').textContent = `${reductionPercent}%`;
+            document.getElementById('tokensSaved').textContent = tokensSaved.toLocaleString();
+            
+            // Show results
+            document.getElementById('results').style.display = 'block';
+            
+            // Smooth scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Calculate on load
+        window.onload = function() {
+            calculate();
+        };
+    </script>
+</body>
+</html>
